@@ -10,6 +10,7 @@ from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import os
 import random
 
 from PIL import Image, ImageDraw, ImageFont
@@ -458,8 +459,10 @@ def main():
     data = png.getvalue()
     if image.size != (1024, 1024) or len(data) >= 1048576:
         raise RuntimeError("PNG exceeds competition dimensions or byte limit")
-    destination = Path(__file__).resolve().with_name("entry.png")
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    destination = Path(output_dir) / "entry.png" if output_dir else Path(__file__).resolve().with_name("entry.png")
     destination.write_bytes(data)
+    destination.chmod(0o644)
     print(f"entry.png: {image.width}x{image.height}, {len(data)} bytes")
     print(f"sha256: {sha256(data).hexdigest()}")
 
